@@ -13,7 +13,7 @@ It uses several aspects of Geographic Information Systems, mainly in SQL without
 
 ## Geographic Information System Aspects
 
-For instance, one of the spatial queries used is the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate distances. Manhattan distances (L1 distances) are used to get a better performance, but also because the SQLite extension in Godot didn't include square root :D 
+For instance, one of the spatial queries used is the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate distances. Manhattan distances (L1 distances) are used for better performance, but also because the SQLite extension in Godot didn't include square root :D 
 
 ```
 WITH towers AS
