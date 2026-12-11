@@ -18,13 +18,17 @@ To be clear, I am not anti-AI, nor am I claiming that hand-crafted code is bette
 
 I use AIs (mostly the free version of Gemini) as assistants - to look up references, to do brainstorming, search, and occasionally spot bugs when I'm stuck. Everything else is written and tested by me - and I refactor every line of code Gemini gives me. 
 
-It's just: why give my fun away to the Agents? Plus, I rarely know what I am building until I start (and sometimes even during development), so it is hard to write an effective prompt anyway.
+I have to say that I am programming 10x faster (not an exaggeration).
+
+So why coding by hand? It's just: why give my fun away to the Agents? Plus, I rarely know what I am building until I start (and sometimes even during development).
 
 I'd say I am like a woodworker in a world with IKEA: I just enjoy making things by hand.
 
 ## Geographic Information System Aspects
 
-For instance, one of the spatial queries used is the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate distances. Manhattan distances (L1 distances) are used for better performance, but also because the SQLite extension in Godot didn't include square root :D 
+This is an app to create cities. Even if I am using a pre-made GeoJSON from another city generator (a very good one, in fact), the app has to have several aspects of GIS in it to work properly.
+
+For instance, one of the OLD spatial queries used was the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate a proxy for distances. 
 
 ```
 WITH towers AS
@@ -71,3 +75,41 @@ overlap AS
 )
 SELECT  DISTINCT  tower_id, road_id FROM overlap ORDER BY tower_id, road_id
 ```
+
+Another Example was to detect the end of a road that was nearest a tower:
+
+```
+                WITH rampart_ref
+                AS
+                (  SELECT  AVG( x ) as cx,
+                           AVG( y ) as cy,
+                           AVG( z ) as cz
+                     FROM  district_vxs vxs
+                    INNER  JOIN
+                           districts d
+                       ON  d.burg_seed = {seed}
+                      AND  d.name = '{rampart}'
+                      AND  vxs.district_id = d.id
+                ),
+                road_pts
+                AS
+                (   SELECT  rvxs.*,
+                            abs( o.cx - rvxs.x ) * abs( o.cx - rvxs.x ) + 
+                                abs( o.cz - rvxs.z ) * abs( o.cz - rvxs.z )
+                            as d2
+                      FROM  road_vxs rvxs
+                     INNER  JOIN
+                            roads r
+                        ON  rvxs.road_id = r.id
+                       AND  r.burg_seed = {seed}
+                     CROSS  JOIN
+                            rampart_ref o
+                )
+                SELECT * FROM road_pts ORDER BY d2 LIMIT 1
+```
+
+Manhattan distances (L1 distances) were used for better performance, but also because the SQLite extension in Godot didn't include square root :D 
+
+However since these type of queries started to appear more and more, I implemented a spatial grid. I divided the world in cells of 20m x 20m and registered objects in the cells they overlap.
+
+
