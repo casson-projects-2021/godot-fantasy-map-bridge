@@ -78,7 +78,7 @@ overlap AS
 SELECT  DISTINCT  tower_id, road_id FROM overlap ORDER BY tower_id, road_id
 ```
 
-Another Example was to detect the end of a road that was nearest a tower:
+Another Example was to detect the end of a road that is nearest a tower:
 
 ```
                 WITH rampart_ref
