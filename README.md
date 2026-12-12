@@ -28,6 +28,8 @@ I'd say I am like a woodworker in a world with IKEA: I just enjoy making things 
 
 This is an app to create cities. Even if I am using a pre-made GeoJSON from another city generator (a very good one, in fact), the app has to have several aspects of GIS in it to work properly.
 
+(These are not meant to run at each frame, but just one time, when generating the geometry)
+
 For instance, one of the OLD spatial queries used was the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate a proxy for distances. 
 
 ```
