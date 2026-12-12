@@ -124,9 +124,9 @@ While this function encapsulates the new structure of the spatial SQL:
         WITH space_
         AS
         (    SELECT  *
-                FROM  space
-                WHERE
-                        burg_seed = {seed}
+               FROM  space
+              WHERE
+                     burg_seed = {seed}
                 AND  object_type = {obj_code}
         ),
         complete_graph
