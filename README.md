@@ -110,6 +110,46 @@ Another Example was to detect the end of a road that was nearest a tower:
 
 Manhattan distances (L1 distances) were used for better performance, but also because the SQLite extension in Godot didn't include square root :D 
 
-However since these type of queries started to appear more and more, I implemented a spatial grid. I divided the world in cells of 20m x 20m and registered objects in the cells they overlap.
+However since these type of queries started to appear more and more, I implemented a spatial grid. I divided the world in cells of 20m x 20m and registered objects in the cells they overlap. That allowed the code to have, instead of the SQL queries, snippets like:
 
+```
+            var res = SpaceManager.d2_query( 
+                        "against: roads", "match: districts", "name = '_city_wall_'",
+                        "WHERE d2 = 0.0", "vx as: tower" )
+```
+
+While this function encapsulates the new structure of the spatial SQL:
+
+```
+        WITH space_
+        AS
+        (    SELECT  *
+                FROM  space
+                WHERE
+                        burg_seed = {seed}
+                AND  object_type = {obj_code}
+        ),
+        complete_graph
+        AS
+        (   SELECT  s.id as spid, 
+                    s.object_id as {obj_type}_id,
+                    s.object_subid as {obj_type}_vx,
+                    vxs.id as {title},
+                    -- FLOOR not included in the SQLite extension for Godot
+                        (( CAST( vxs.x / 20 AS INTEGER ) - ( vxs.x < CAST( vxs.x AS INTEGER ))) - cell_x )
+                    * (( CAST( vxs.x / 20 AS INTEGER ) - ( vxs.x < CAST( vxs.x AS INTEGER ))) - cell_x )
+                    + (( CAST( vxs.z / 20 AS INTEGER ) - ( vxs.z < CAST( vxs.z AS INTEGER ))) - cell_z )
+                    * (( CAST( vxs.z / 20 AS INTEGER ) - ( vxs.z < CAST( vxs.z AS INTEGER ))) - cell_z )
+                            as d2
+              FROM  {table}_vxs vxs
+             INNER  JOIN
+                    {table}s d
+                ON  d.burg_seed = {seed}
+               AND  {filter}
+               AND  vxs.{table}_id = d.id
+             CROSS  JOIN
+                    space_ s
+        )
+        SELECT * FROM complete_graph {result_filter}
+```
 
