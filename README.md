@@ -18,7 +18,7 @@ To be clear, I am not anti-AI, nor am I claiming that hand-crafted code is bette
 
 I use AIs (mostly the free version of Gemini) as assistants - to look up references, to do brainstorming, search, and occasionally spot bugs when I'm stuck. Everything else is written and tested by me - and I refactor every line of code Gemini gives me. 
 
-I have to say that I am programming 10x faster (not an exaggeration).
+I have to say that I am programming 10x faster (not an exaggeration). Not near as fast as an Agent, however.
 
 So why coding by hand? It's just: why give my fun away to the Agents? Plus, I rarely know what I am building until I start (and sometimes even during development).
 
@@ -30,7 +30,9 @@ This is an app to create cities. Even if I am using a pre-made GeoJSON from anot
 
 (These are not meant to run at each frame, but just one time, when generating the geometry)
 
-For instance, one of the OLD spatial queries used was the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate a proxy for distances. 
+The app now feature a spatial grid in SQLite. I will update more with pictures soon.
+
+One of the OLD spatial queries used was the following. It's purpose is to dectect when towers overlap roads, because in such cases we will need to add a gate. LEAD is used to get the next vertex to calculate a proxy for distances. 
 
 ```
 WITH towers AS
